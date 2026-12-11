@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<script>(function(){function fmt(a){if(a instanceof Error)return a.message;if(typeof a==="object"&&a!==null){try{return JSON.stringify(a)}catch(e){return String(a)}}return String(a)}function send(t,m,l){try{parent.postMessage({__stc:1,type:t,msg:m,line:l},"*")}catch(e){}}["log","info","warn","error"].forEach(function(m){var o=console[m];console[m]=function(){send(m,Array.prototype.map.call(arguments,fmt).join(" "));if(o)o.apply(console,arguments)}});window.addEventListener("error",function(e){send("error",e.message,e.lineno)});window.addEventListener("unhandledrejection",function(e){send("error","Promise: "+fmt(e.reason))});})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Білімді бала – ойындар әлемі</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5ff;color:#26324b}
+header{background:linear-gradient(120deg,#6558dc,#a36be8);color:white;text-align:center;padding:35px 15px}
+header h1{font-size:30px;margin:0 0 10px}
+main{max-width:1000px;margin:auto;padding:20px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.card{background:white;border-radius:18px;padding:22px;text-align:center;box-shadow:0 4px 15px #0001}
+.emoji{font-size:45px}
+button{background:#705be8;color:white;border:0;border-radius:10px;padding:12px 18px;margin:5px;cursor:pointer;font-size:15px}
+button:hover{background:#4d3bbd}
+.option{background:#eeeaff;color:#493a99;min-width:100px}
+#game{background:white;padding:25px 15px;border-radius:18px;text-align:center;margin-top:25px;min-height:180px}
+.hidden{display:none}
+#message{font-weight:bold;margin:15px}
+input{padding:12px;border:1px solid #aaa;border-radius:8px;font-size:17px}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎓 БІЛІМДІ БАЛА</h1>
+<p>Ойна • Үйрен • Дамы</p>
+</header>
+
+<main>
+<h2 style="text-align:center">🎮 Интерактивті ойындар</h2>
+<div class="games">
+
+<div class="card">
+<div class="emoji">🧩</div>
+<h3>Сәйкестендіру</h3>
+<p>Сөздер мен суреттерді жұптастыр.</p>
+<button onclick="matching()">Бастау</button>
+</div>
+
+<div class="card">
+<div class="emoji">🏆</div>
+<h3>Викторина</h3>
+<p>Сұрақтарға жауап бер.</p>
+<button onclick="quiz()">Бастау</button>
+</div>
+
+<div class="card">
+<div class="emoji">🔤</div>
+<h3>Сөзді тап</h3>
+<p>Жасырылған сөзді тап.</p>
+<button onclick="word()">Бастау</button>
+</div>
+
+<div class="card">
+<div class="emoji">🔍</div>
+<h3>Артығын тап</h3>
+<p>Артық затты анықта.</p>
+<button onclick="odd()">Бастау</button>
+</div>
+
+<div class="card">
+<div class="emoji">🧠</div>
+<h3>Есте сақтау</h3>
+<p>Бірдей суреттерді тап.</p>
+<button onclick="memory()">Бастау</button>
+</div>
+
+<div class="card">
+<div class="emoji">✅</div>
+<h3>Дұрыс немесе бұрыс</h3>
+<p>Сөйлемді тексер.</p>
+<button onclick="truth()">Бастау</button>
+</div>
+
+</div>
+
+<section id="game" class="hidden">
+<h2 id="title"></h2>
+<div id="content"></div>
+<p id="message"></p>
+<button onclick="closeGame()">⬅ Басты бет</button>
+</section>
+</main>
+
+<footer>© 2026 Білімді бала | Интерактивті білім беру сайты</footer>
+
+<script>
+const box=document.getElementById("game");
+const content=document.getElementById("content");
+const title=document.getElementById("title");
+const message=document.getElementById("message");
+let score=0,step=0;
+
+function open(name){
+box.classList.remove("hidden");
+box.scrollIntoView({behavior:"smooth"});
+title.textContent=name;
+content.innerHTML="";
+message.textContent="";
+score=0;step=0;
+}
+function closeGame(){box.classList.add("hidden")}
+function finish(){
+content.innerHTML=`<h2>🎉 Жарайсың!</h2><h3>Нәтиже: ${score} ұпай</h3><button onclick="closeGame()">Аяқтау</button>`;
+message.textContent="";
+}
+
+// СӘЙКЕСТЕНДІРУ
+function matching(){
+open("🧩 Сәйкестендіру");
+let pairs=[["🐱","Мысық"],["🐶","Ит"],["🍎","Алма"],["☀️","Күн"]];
+let items=pairs.flatMap((p,i)=>[
+{v:p[0],id:i,s:0},{v:p[1],id:i,s:1}
+]).sort(()=>Math.random()-.5);
+let selected=null,done=[];
+items.forEach(item=>{
+let b=document.createElement("button");
+b.className="option";
+b.textContent=item.v;
+b.onclick=()=>{
+if(done.includes(item.id)||b.disabled)return;
+if(!selected){
+selected={item,b};
+b.style.background="#c7bfff";
+}else{
+if(selected.item.id===item.id&&selected.item.s!==item.s){
+done.push(item.id);score++;
+selected.b.disabled=true;b.disabled=true;
+selected.b.style.background="#b7efc5";
+b.style.background="#b7efc5";
+message.textContent="Дұрыс! 🌟";
+}else{
+message.textContent="Қате! Қайта байқап көр.";
+}
+selected=null;
+if(done.length===4)setTimeout(()=>finish(),500);
+}
+};
+content.appendChild(b);
+});
+}
+
+// ВИКТОРИНА
+function quiz(){
+open("🏆 Викторина");
+let qs=[
+["Қазақстанның астанасы?",["Астана","Алматы","Орал","Ақтау"],0],
+["Аптада неше күн бар?",["5","6","7","8"],2],
+["2+3 нешеге тең?",["4","5","6","7"],1],
+["Күннің түсі қандай?",["Көк","Сары","Қара","Жасыл"],1],
+["Қай жануар сүт береді?",["Тауық","Сиыр","Балық","Ара"],1]
+];
+function show(){
+if(step===qs.length){finish();return}
+let q=qs[step];
+content.innerHTML=`<h3>${step+1}. ${q[0]}</h3>`;
+q[1].forEach((v,i)=>{
+let b=document.createElement("button");
+b.className="option";b.textContent=v;
+b.onclick=()=>{
+if(i===q[2]){score++;message.textContent="Дұрыс! 🎉"}
+else message.textContent="Қате жауап!";
+step++;setTimeout(show,600);
+};
+content.appendChild(b);
+});
+}
+show();
+}
+
+// СӨЗДІ ТАП
+function word(){
+open("🔤 Сөзді тап");
+let data=[["М А Л А","АЛМА"],["Ү К Н","КҮН"],["П Т А А","АПТА"],["Т А П М Е К","МЕКТЕП"]];
+function show(){
+if(step===data.length){finish();return}
+content.innerHTML=`<h3>${data[step][0]}</h3>
+<input id="answer" placeholder="Жауабыңды жаз">
+<button onclick="check()">Тексеру</button>`;
+}
+window.check=()=>{
+let a=document.getElementById("answer").value.toUpperCase().replace(/\s/g,"");
+if(a===data[step][1]){score++;message.textContent="Дұрыс! 🌟"}
+else message.textContent="Дұрыс жауап: "+data[step][1];
+step++;setTimeout(show,800);
+};
+show();
+}
+
+// АРТЫҒЫН ТАП
+function odd(){
+open("🔍 Артығын тап");
+let data=[
+["🍎","🍐","🍌","🚗",3],
+["🐶","🐱","🐰","🌹",3],
+["🚌","🚗","🚲","🍓",3],
+["🥕","🥔","🍅","🐟",3]
+];
+function show(){
+if(step===data.length){finish();return}
+let d=data[step];
+content.innerHTML="<h3>Артық затты таңда!</h3>";
+d.slice(0,4).forEach((v,i)=>{
+let b=document.createElement("button");
+b.className="option";b.style.fontSize="30px";b.textContent=v;
+b.onclick=()=>{
+if(i===d[4]){score++;message.textContent="Дұрыс! 🌟"}
+else message.textContent="Қате!";
+step++;setTimeout(show,600);
+};
+content.appendChild(b);
+});
+}
+show();
+}
+
+// ЕСТЕ САҚТАУ
+function memory(){
+open("🧠 Есте сақтау");
+let arr=["🍎","🐶","🌸","🚗","🍎","🐶","🌸","🚗"].sort(()=>Math.random()-.5);
+let first=null,lock=false,found=0;
+content.innerHTML="<p>Бірдей суреттерді тап!</p>";
+arr.forEach(v=>{
+let b=document.createElement("button");
+b.className="option";
+b.style.fontSize="28px";b.style.width="65px";b.style.height="65px";
+b.textContent="❔";
+b.onclick=()=>{
+if(lock||b.dataset.done)return;
+b.textContent=v;
+if(!first){first={b,v};}
+else{
+if(first.v===v){
+first.b.dataset.done="1";b.dataset.done="1";
+score++;found++;first=null;
+message.textContent="Жұп табылды! 🌟";
+if(found===4)setTimeout(finish,500);
+}else{
+let old=first.b;first=null;lock=true;
+setTimeout(()=>{old.textContent="❔";b.textContent="❔";lock=false},800);
+}
+}
+};
+content.appendChild(b);
+});
+}
+
+// ДҰРЫС НЕМЕСЕ БҰРЫС
+function truth(){
+open("✅ Дұрыс немесе бұрыс");
+let data=[
+["Жер Күнді айналады.",true],
+["Аптада 10 күн бар.",false],
+["Мысық үй жануары.",true],
+["2+2=5.",false],
+["Қар ақ түсті болады.",true]
+];
+function show(){
+if(step===data.length){finish();return}
+content.innerHTML=`<h3>${data[step][0]}</h3>`;
+[["Дұрыс",true],["Бұрыс",false]].forEach(v=>{
+let b=document.createElement("button");
+b.textContent=v[0];
+b.onclick=()=>{
+if(v[1]===data[step][1]){score++;message.textContent="Дұрыс! 🌟"}
+else message.textContent="Қате жауап!";
+step++;setTimeout(show,600);
+};
+content.appendChild(b);
+});
+}
+show();
+}
+</script>
+</body>
+</html>
